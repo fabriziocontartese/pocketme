@@ -25,6 +25,10 @@ Open `http://127.0.0.1:5173`.
 
 The OpenAI key is read only by the Express server; it is never sent to the browser. The server uses the [Responses API](https://developers.openai.com/api/docs/quickstart) for the interview follow-ups and companion.
 
+## Netlify feedback preview
+
+This repository is configured for Netlify: Vite builds the frontend and Netlify Functions serve the existing `/api/interview/follow-up`, `/api/chat`, and `/api/health` routes. See [NETLIFY_DEPLOY.md](docs/NETLIFY_DEPLOY.md) for the exact setup.
+
 ## Before sending it to real people
 
 Set up the production foundation described in [MVP_ARCHITECTURE.md](docs/MVP_ARCHITECTURE.md):
