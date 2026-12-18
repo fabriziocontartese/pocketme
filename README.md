@@ -38,3 +38,29 @@ Set up the production foundation described in [MVP_ARCHITECTURE.md](docs/MVP_ARC
 - HTTPS hosting for the React app and Express API, with `OPENAI_API_KEY` stored as a host secret.
 
 Those services require the project owner’s credentials and account setup. Do not deploy the current browser-local store as a public memory archive.
+## Durable storage (Supabase, free tier)
+
+Without this, entries live only in the browser's localStorage. With it, each
+signed-in user's archive syncs to Postgres behind row-level security, and
+Settings gains one-tap JSON export/import either way.
+
+1. Create a free project at https://supabase.com/dashboard (no card required).
+2. In the project's SQL editor, run both migrations in order:
+   `supabase/migrations/202611290001_owner_access.sql`, then
+   `supabase/migrations/202612170001_archive_sync.sql`.
+3. Authentication → URL Configuration: set Site URL to
+   `https://pocketme-prototype.netlify.app` and add
+   `http://127.0.0.1:5173` as a redirect URL for local dev.
+   (Email magic links are on by default; no password auth needed.)
+4. Project Settings → API: copy the Project URL and the `anon` public key.
+5. Netlify → Site settings → Environment variables: set
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then redeploy.
+   For local dev, put the same two values in `.env`.
+
+The anon key is safe in the browser; RLS policies make each archive readable
+and writable only by its owner. Never put the `service_role` key in the
+frontend or Netlify env for this app.
+
+Free-tier caveats: 500 MB database (an archive is kilobytes), but projects
+pause after ~7 days of low activity — resume from the Supabase dashboard,
+data intact, and use the JSON export as your offline backup.
